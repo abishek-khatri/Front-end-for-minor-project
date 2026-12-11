@@ -63,20 +63,9 @@ export default function Navbar() {
           </Link>
         ))}
 
-        {/* Auth buttons */}
+        {/* Actions — no accounts in this build, so no Log in button */}
         {!isAuth && (
           <div style={{ display: 'flex', gap: 8, marginLeft: 8 }}>
-            <Link to="/login" style={{
-              fontFamily: font.mono, fontSize: 11, letterSpacing: '0.04em',
-              textTransform: 'uppercase',
-              padding: '7px 16px', border: `1px solid ${C.rule}`,
-              color: C.inkMid, textDecoration: 'none', borderRadius: 2,
-              transition: 'border-color 0.1s, color 0.1s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = C.ink; e.currentTarget.style.color = C.ink; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = C.rule; e.currentTarget.style.color = C.inkMid; }}>
-              Log in
-            </Link>
             <Link to="/analyze" style={{
               fontFamily: font.mono, fontSize: 11, letterSpacing: '0.04em',
               textTransform: 'uppercase',

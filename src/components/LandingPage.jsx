@@ -12,6 +12,7 @@ export default function LandingPage() {
       <StatsRail />
       <HowItWorks />
       <Models />
+      <Limits />
       <Footer />
     </div>
   );
@@ -21,7 +22,7 @@ export default function LandingPage() {
 function Hero() {
   return (
     <section style={{
-      minHeight: '100vh',
+      minHeight: '85vh',
       paddingTop: size.navH,
       display: 'flex', alignItems: 'center',
       borderBottom: `1px solid ${C.rule}`,
@@ -47,7 +48,7 @@ function Hero() {
               fontFamily: font.mono, fontSize: 11, color: C.inkMid,
               letterSpacing: '0.1em', textTransform: 'uppercase',
             }}>
-              Ensemble v2.1 — Live
+              CLIP ViT-L/14 — Live
             </span>
             <style>{`@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }`}</style>
           </div>
@@ -73,9 +74,9 @@ function Hero() {
             margin: '0 0 40px', maxWidth: 400,
             fontFamily: font.body,
           }}>
-            Two AI models — Xception and EfficientNet-B4 — trained on
-            FaceForensics++ and fused into one verdict. Drop an image.
-            Know the truth in under 3 seconds.
+            A frozen CLIP ViT-L/14 backbone with a small trained head that
+            estimates whether an image or video was AI-generated. It runs on
+            your own computer. The result is an estimate, not proof.
           </p>
 
           <div style={{ display: 'flex', gap: 12 }}>
@@ -109,33 +110,26 @@ function Hero() {
           </div>
         </div>
 
-        {/* Right — Annotated forensics card */}
-        <ForensicsCard />
+        {/* Right — measured results card */}
+        <EvalCard />
       </div>
     </section>
   );
 }
 
-// The signature element: a forensics-report style analysis card
-// with annotation callout lines
-function ForensicsCard() {
+// A card showing the real, measured results on the author's own test set.
+function EvalCard() {
   const [tick, setTick] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setTick(t => (t + 1) % 4), 900);
+    const id = setInterval(() => setTick(t => Math.min(t + 1, 3)), 700);
     return () => clearInterval(id);
   }, []);
 
-  const annotations = [
-    { x: 38, y: 22, label: 'COMPRESSION\nARTEFACT +0.12', side: 'left' },
-    { x: 68, y: 35, label: 'GAN BLEND\nCOEFF 0.91', side: 'right' },
-    { x: 50, y: 65, label: 'FREQ DIST\n∆σ 2.4', side: 'right' },
-    { x: 24, y: 55, label: 'EYE BLINK\nCYCLE ERR', side: 'left' },
-  ];
-
-  const scores = [
-    { model: 'Xception',       score: 0.912, active: tick >= 0 },
-    { model: 'EfficientNet-B4', score: 0.876, active: tick >= 1 },
-    { model: 'Ensemble fusion', score: 0.894, active: tick >= 2 },
+  const TOTAL = 59;
+  const rows = [
+    { label: 'Original app',            correct: 41, auc: 0.722 },
+    { label: 'Faces head switched off', correct: 50, auc: 0.893 },
+    { label: '+ Fine-tuned head',       correct: 54, auc: 0.964 },
   ];
 
   return (
@@ -154,133 +148,83 @@ function ForensicsCard() {
         background: C.bg1,
       }}>
         <span style={{ fontFamily: font.mono, fontSize: 10, color: C.inkLow, letterSpacing: '0.08em' }}>
-          FORENSIC REPORT #4A2F
+          EVALUATION · OWN TEST SET
         </span>
         <span style={{ fontFamily: font.mono, fontSize: 10, color: C.red, letterSpacing: '0.08em' }}>
-          ● PROCESSING
+          ● MEASURED
         </span>
       </div>
 
-      {/* Annotated image area */}
-      <div style={{
-        position: 'relative', background: C.bg2,
-        height: 240, overflow: 'hidden',
-      }}>
-        {/* Face placeholder — grid overlay */}
-        <svg
-          width="100%" height="100%"
-          viewBox="0 0 100 100" preserveAspectRatio="none"
-          style={{ position: 'absolute', inset: 0, opacity: 0.15 }}
-        >
-          {/* Grid */}
-          {[10,20,30,40,50,60,70,80,90].map(v => (
-            <line key={`h${v}`} x1="0" y1={v} x2="100" y2={v} stroke={C.inkMid} strokeWidth="0.3"/>
-          ))}
-          {[10,20,30,40,50,60,70,80,90].map(v => (
-            <line key={`v${v}`} x1={v} y1="0" x2={v} y2="100" stroke={C.inkMid} strokeWidth="0.3"/>
-          ))}
-        </svg>
+      <div style={{ padding: '20px 18px 6px' }}>
+        <p style={{
+          fontFamily: font.mono, fontSize: 11, color: C.inkLow,
+          letterSpacing: '0.04em', margin: '0 0 18px', lineHeight: 1.6,
+        }}>
+          Correct answers out of {TOTAL} images the model had never seen
+          (29 real photos, 30 AI-generated).
+        </p>
 
-        {/* Face oval placeholder */}
-        <svg width="100%" height="100%" viewBox="0 0 300 240" preserveAspectRatio="xMidYMid meet" style={{ position: 'absolute', inset: 0 }}>
-          {/* Face oval */}
-          <ellipse cx="150" cy="115" rx="55" ry="68" stroke={C.inkMid} strokeWidth="1" fill="none" strokeDasharray="4 3"/>
-          {/* Eyes */}
-          <ellipse cx="132" cy="98" rx="10" ry="7" stroke={C.inkMid} strokeWidth="1" fill="none"/>
-          <ellipse cx="168" cy="98" rx="10" ry="7" stroke={C.inkMid} strokeWidth="1" fill="none"/>
-          {/* Nose */}
-          <path d="M150 105 L143 125 L157 125" stroke={C.inkMid} strokeWidth="1" fill="none" strokeLinejoin="round"/>
-          {/* Mouth */}
-          <path d="M136 138 Q150 148 164 138" stroke={C.inkMid} strokeWidth="1" fill="none"/>
-
-          {/* Annotation callouts */}
-          {annotations.map((ann, i) => {
-            const px = (ann.x / 100) * 300;
-            const py = (ann.y / 100) * 240;
-            const lineLen = 45;
-            const x2 = ann.side === 'left' ? px - lineLen : px + lineLen;
-            const isVisible = i <= tick;
-
-            return (
-              <g key={i} style={{ opacity: isVisible ? 1 : 0, transition: 'opacity 0.3s' }}>
-                {/* Dot */}
-                <circle cx={px} cy={py} r="2.5" fill={C.red} opacity="0.8"/>
-                {/* Line */}
-                <line x1={px} y1={py} x2={x2} y2={py} stroke={C.red} strokeWidth="0.6" opacity="0.7"/>
-                {/* Tick */}
-                <line x1={x2} y1={py - 8} x2={x2} y2={py + 8} stroke={C.red} strokeWidth="0.6" opacity="0.7"/>
-                {/* Label */}
-                {ann.label.split('\n').map((line, li) => (
-                  <text
-                    key={li}
-                    x={ann.side === 'left' ? x2 - 3 : x2 + 3}
-                    y={py - 4 + li * 9}
-                    textAnchor={ann.side === 'left' ? 'end' : 'start'}
-                    fontSize="6" fill={C.red}
-                    fontFamily="'Space Mono', monospace"
-                    opacity="0.85"
-                  >{line}</text>
-                ))}
-              </g>
-            );
-          })}
-
-          {/* Scanning line */}
-          <line
-            x1="95" y1={40 + (tick * 40)} x2="205" y2={40 + (tick * 40)}
-            stroke={C.red} strokeWidth="0.5" opacity="0.4"
-            strokeDasharray="3 3"
-          />
-        </svg>
-      </div>
-
-      {/* Scores */}
-      <div style={{ padding: '16px 18px' }}>
-        {scores.map((s, i) => (
-          <div key={i} style={{ marginBottom: i < scores.length - 1 ? 10 : 0 }}>
-            <div style={{
-              display: 'flex', justifyContent: 'space-between',
-              marginBottom: 5, alignItems: 'center',
-            }}>
-              <span style={{ fontFamily: font.mono, fontSize: 10, color: C.inkMid, letterSpacing: '0.04em' }}>
-                {s.model.toUpperCase()}
-              </span>
-              <span style={{
-                fontFamily: font.mono, fontSize: 11, fontWeight: 700,
-                color: s.active ? C.red : C.inkLow,
-                transition: 'color 0.3s',
-              }}>
-                {s.active ? `${(s.score * 100).toFixed(1)}% FAKE` : '—'}
-              </span>
-            </div>
-            <div style={{ height: 2, background: C.ruleDim, borderRadius: 1, overflow: 'hidden' }}>
+        {rows.map((r, i) => {
+          const pct = (r.correct / TOTAL) * 100;
+          const on = tick > i;
+          const last = i === rows.length - 1;
+          return (
+            <div key={i} style={{ marginBottom: 18 }}>
               <div style={{
-                width: s.active ? `${s.score * 100}%` : '0%',
-                height: '100%', background: C.red, borderRadius: 1,
-                transition: 'width 0.8s cubic-bezier(0.4,0,0.2,1)',
-              }}/>
+                display: 'flex', justifyContent: 'space-between',
+                marginBottom: 6, alignItems: 'baseline',
+              }}>
+                <span style={{ fontFamily: font.mono, fontSize: 10, color: C.inkMid, letterSpacing: '0.04em' }}>
+                  {r.label.toUpperCase()}
+                </span>
+                <span style={{
+                  fontFamily: font.mono, fontSize: 11, fontWeight: 700,
+                  color: on ? C.ink : C.inkLow, transition: 'color 0.3s',
+                }}>
+                  {on ? `${r.correct} / ${TOTAL} · ${pct.toFixed(1)}%` : '—'}
+                </span>
+              </div>
+              <div style={{ height: 4, background: C.ruleDim, borderRadius: 2, overflow: 'hidden' }}>
+                <div style={{
+                  width: on ? `${pct}%` : '0%',
+                  height: '100%', borderRadius: 2,
+                  background: last ? C.red : C.inkLow,
+                  transition: 'width 0.8s cubic-bezier(0.4,0,0.2,1)',
+                }}/>
+              </div>
+              <div style={{
+                fontFamily: font.mono, fontSize: 10, color: C.inkLow,
+                letterSpacing: '0.04em', marginTop: 4,
+              }}>AUC {r.auc.toFixed(3)}</div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Verdict footer */}
+      {/* Summary box */}
       <div style={{
-        margin: '0 18px 18px',
+        margin: '6px 18px 18px',
         padding: '10px 14px',
-        background: C.redDim,
-        border: `1px solid ${C.red}40`,
+        background: C.bg1,
+        border: `1px solid ${C.rule}`,
         borderRadius: radius.sm,
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
       }}>
-        <span style={{
-          fontFamily: font.mono, fontSize: 12, fontWeight: 700,
-          color: C.red, letterSpacing: '0.1em',
-        }}>⊘ DEEPFAKE DETECTED</span>
-        <span style={{
-          fontFamily: font.mono, fontSize: 10,
-          color: C.inkMid, letterSpacing: '0.06em',
-        }}>2,147 ms</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{
+            fontFamily: font.mono, fontSize: 12, fontWeight: 700,
+            color: C.ink, letterSpacing: '0.08em',
+          }}>54 / 59 CORRECT</span>
+          <span style={{
+            fontFamily: font.mono, fontSize: 10,
+            color: C.inkMid, letterSpacing: '0.06em',
+          }}>AUC 0.964</span>
+        </div>
+        <p style={{
+          fontFamily: font.mono, fontSize: 10, color: C.inkLow,
+          letterSpacing: '0.02em', margin: '8px 0 0', lineHeight: 1.55,
+        }}>
+          Small test, one AI generator. An estimate, not proof.
+        </p>
       </div>
     </div>
   );
@@ -289,10 +233,10 @@ function ForensicsCard() {
 // ─── Stats Rail ───────────────────────────────────────────────────────────────
 function StatsRail() {
   const stats = [
-    { val: '98.7%', label: 'Detection accuracy' },
-    { val: '<3s',   label: 'Per-image analysis' },
-    { val: '2',     label: 'Ensemble models' },
-    { val: '0 KB',  label: 'Data retained' },
+    { val: '54 / 59', label: 'Correct, own test set' },
+    { val: '0.964',   label: 'AUC, own test set' },
+    { val: '1',       label: 'Trained head in use' },
+    { val: 'Local',   label: 'Nothing uploaded' },
   ];
 
   return (
@@ -332,22 +276,22 @@ function HowItWorks() {
     {
       n: '01',
       title: 'Upload',
-      body: 'Drop a JPG, PNG, or MP4. Files are processed in-memory and never written to disk. Nothing leaves the analysis pipeline.',
+      body: 'Drop a JPG, PNG, or a video. Everything runs on your own computer and nothing is uploaded anywhere. A video is kept in a temporary file while it is read, then deleted.',
     },
     {
       n: '02',
-      title: 'Dual-model inference',
-      body: 'Xception and EfficientNet-B4 each independently score the image across spatial and frequency domains.',
+      title: 'Crops',
+      body: 'The image is cut into up to five 224-pixel crops. It is not resized, because resizing would wipe out the fine traces that generators leave behind.',
     },
     {
       n: '03',
-      title: 'Ensemble fusion',
-      body: 'A weighted average of both model scores produces a single confidence value. High confidence → definitive verdict.',
+      title: 'Frozen CLIP features',
+      body: 'Each crop is encoded by a frozen CLIP ViT-L/14 into a vector of 768 numbers. The backbone is never trained.',
     },
     {
       n: '04',
-      title: 'Heatmap',
-      body: 'GradCAM++ localises the manipulated regions, highlighting exactly which pixels triggered the detection.',
+      title: 'Pooled estimate',
+      body: 'A small trained head scores each crop and the scores are averaged into one probability. For video, frames are sampled over time and sampling stops early once the result is stable.',
     },
   ];
 
@@ -403,26 +347,28 @@ function HowItWorks() {
 function Models() {
   const models = [
     {
-      name: 'Xception',
-      tag: 'SPATIAL ANALYSIS',
+      name: 'General head',
+      tag: 'IN USE',
+      off: false,
       stats: [
-        { k: 'Architecture', v: 'Depthwise separable conv' },
-        { k: 'Input size',   v: '299 × 299 px' },
-        { k: 'Accuracy',     v: '97.9% on FF++' },
-        { k: 'Params',       v: '22.9 M' },
+        { k: 'Backbone',   v: 'CLIP ViT-L/14 (frozen)' },
+        { k: 'Head',       v: '768 → 256 → 128 → 1' },
+        { k: 'Own test',   v: '54 / 59 · AUC 0.964' },
+        { k: 'Trained on', v: 'Diffusion vs real + 600 more' },
       ],
-      note: 'Captures spatial inconsistencies introduced by face-swap GAN generators.',
+      note: 'Fine-tuned on 300 real and 300 AI images from a public dataset. On the 59-image own test it was right on 54, up from 50 before fine-tuning. Scores every image on up to five crops.',
     },
     {
-      name: 'EfficientNet-B4',
-      tag: 'FREQUENCY ANALYSIS',
+      name: 'GAN faces head',
+      tag: 'SWITCHED OFF',
+      off: true,
       stats: [
-        { k: 'Architecture', v: 'Compound scaling' },
-        { k: 'Input size',   v: '380 × 380 px' },
-        { k: 'Accuracy',     v: '96.4% on FF++' },
-        { k: 'Params',       v: '19.3 M' },
+        { k: 'Backbone',   v: 'CLIP ViT-L/14 (frozen)' },
+        { k: 'Head',       v: '768 → 256 → 128 → 1' },
+        { k: 'Original test', v: 'AUC 0.986 (GAN faces)' },
+        { k: 'Own test',   v: '34 / 59 correct' },
       ],
-      note: 'Detects frequency-domain artefacts from neural texture synthesis.',
+      note: 'Trained on StyleGAN faces. It was weak on newer AI-generated faces in the own test, so it is no longer used and the general head scores every image.',
     },
   ];
 
@@ -464,9 +410,9 @@ function Models() {
                   color: C.ink, letterSpacing: '-0.01em',
                 }}>{m.name}</span>
                 <span style={{
-                  fontFamily: font.mono, fontSize: 9, color: C.red,
+                  fontFamily: font.mono, fontSize: 9, color: m.off ? C.inkLow : C.red,
                   letterSpacing: '0.1em', textTransform: 'uppercase',
-                  border: `1px solid ${C.red}40`, padding: '2px 6px',
+                  border: `1px solid ${m.off ? C.rule : C.red + '40'}`, padding: '2px 6px',
                   borderRadius: 2,
                 }}>{m.tag}</span>
               </div>
@@ -492,6 +438,64 @@ function Models() {
                   borderTop: `1px solid ${C.ruleDim}`,
                 }}>{m.note}</p>
               </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── Limits ───────────────────────────────────────────────────────────────────
+function Limits() {
+  const items = [
+    {
+      title: 'Small test',
+      body: "The 54 of 59 comes from the author's own 59 images. That is too few to be exact, and the same images were used several times while improving the system, so the true accuracy is probably a little lower.",
+    },
+    {
+      title: 'One AI generator',
+      body: 'All the AI test images were made with Google Gemini. Images from other tools may be handled worse.',
+    },
+    {
+      title: 'Estimate, not proof',
+      body: 'The result is a probability. It cannot prove that an image is real or fake. It was not tested on face-swap deepfakes, and video was not part of the test.',
+    },
+  ];
+
+  return (
+    <section id="limits" style={{
+      borderBottom: `1px solid ${C.rule}`,
+      padding: '80px 0',
+    }}>
+      <div style={{ maxWidth: size.maxW, margin: '0 auto', padding: '0 24px' }}>
+        <div style={{ marginBottom: 56 }}>
+          <span style={{
+            fontFamily: font.mono, fontSize: 11, color: C.inkLow,
+            letterSpacing: '0.1em', textTransform: 'uppercase',
+          }}>Honesty</span>
+          <h2 style={{
+            fontFamily: font.display, fontSize: 'clamp(28px,4vw,44px)',
+            fontWeight: 700, color: C.ink, marginTop: 12,
+            letterSpacing: '-0.03em',
+          }}>What to keep in mind</h2>
+        </div>
+
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(3,1fr)',
+          gap: 0, borderTop: `1px solid ${C.rule}`,
+        }}>
+          {items.map((it, i) => (
+            <div key={i} style={{
+              padding: '32px 32px 32px 0',
+              borderRight: i < items.length - 1 ? `1px solid ${C.rule}` : 'none',
+              paddingLeft: i > 0 ? 32 : 0,
+            }}>
+              <h3 style={{
+                fontFamily: font.display, fontSize: 16, fontWeight: 700,
+                color: C.ink, letterSpacing: '-0.01em', marginBottom: 12,
+              }}>{it.title}</h3>
+              <p style={{ fontSize: 13, color: C.inkMid, lineHeight: 1.65 }}>{it.body}</p>
             </div>
           ))}
         </div>
